@@ -1,0 +1,33 @@
+name: Build and publish AssistantDesktop (C#)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '7.0.x'
+
+      - name: Restore
+        run: dotnet restore AssistantDesktop.csproj
+
+      - name: Publish (self-contained win-x64)
+        run: dotnet publish AssistantDesktop.csproj -c Release -r win-x64 --self-contained true -o publish
+
+      - name: Archive publish
+        run: powershell -Command "Compress-Archive -Path publish\\* -DestinationPath assistant-desktop-windows-x64.zip"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: assistant-desktop-windows-x64
+          path: assistant-desktop-windows-x64.zip
